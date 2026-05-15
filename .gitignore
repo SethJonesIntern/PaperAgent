@@ -1,0 +1,6 @@
+chroma_db/
+grobid_cache/        # TEI XML cache (Phase 1)
+models/              # if you ever download weights locally
+.cache/
+venv312
+.vscode
