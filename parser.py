@@ -33,7 +33,13 @@ def chunk_text(text, chunk_size = 1750, overlap = 100):
 
 def parse_pdf(path):
     xml = requests.post("http://localhost:8070/api/processFulltextDocument",
-                         files = {"input": open(path, "rb")}
+                         files = {"input": open(path, "rb")},
+                                  data={
+                                    "consolidateHeader": "1",
+                                    "consolidateCitations": "1",
+                                    "teiCoordinates": ["s", "ref", "biblStruct", "head"],
+                                    "segmentSentences": "1"
+                                    }
                         )
     return xml
 
@@ -41,7 +47,6 @@ def parse_pdf(path):
 def embed_chunks(chunks):
     texts = [chunk["text"] for chunk in chunks]
     embedded_chunks = model.encode(texts, batch_size=32, show_progress_bar=True)
-    
     return embedded_chunks
 
 
@@ -55,7 +60,7 @@ def store_chunks(embedded_chunks, chunks, metadata):
         entry = {"page": chunk["page"]}
         entry.update(metadata)
         metadatas.append(entry)
-    collection.upsert(documents = texts,
+        collection.upsert(documents = texts,
                     embeddings = embedded_chunks.tolist(),
                     ids= ids,
                     metadatas= metadatas
